@@ -384,7 +384,7 @@
     "message": "Privacy"
   },
   "privacyText": {
-    "message": "L'estensione comunica solo con Google. Su questo computer salva gli indirizzi dei tuoi account, gli ID client e queste opzioni. I token di accesso e le bozze di risposta restano in memoria fino alla chiusura del browser. I messaggi non vengono mai salvati."
+    "message": "L'estensione comunica solo con Google. Su questo computer salva gli indirizzi dei tuoi account, gli ID client e queste opzioni. I token di accesso, le bozze di risposta e mittente, oggetto e anteprima dei messaggi recenti restano in memoria fino alla chiusura del browser. I messaggi non vengono mai salvati sul disco."
   },
   "googleConnections": {
     "message": "Permessi dati alle app nel tuo account Google"

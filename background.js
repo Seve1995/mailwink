@@ -1,5 +1,6 @@
 import { badge, checkAccount } from "./lib/check.js";
 import { gmail } from "./lib/gmail.js";
+import { prepareLists, savedList } from "./lib/lists.js";
 import { header, plain, sender } from "./lib/mime.js";
 import { getAccounts, getSession, getSettings, setSession } from "./lib/store.js";
 import { decodeEntities, errorText, t } from "./lib/ui.js";
@@ -109,12 +110,14 @@ async function checkAll() {
     await chrome.action.setBadgeText({ text: "…" }); // first check since the browser started
   }
   const news = [];
+  const outdated = [];
   const states = await Promise.all(
     accounts.map(async (account) => {
       const api = gmail(account);
       const key = `state:${account.email}`;
-      const { state, arrivals } = await checkAccount(api, await getSession(key));
+      const { state, arrivals, changed } = await checkAccount(api, await getSession(key));
       await setSession(key, state);
+      if (!state.error && (changed || !(await savedList(account, true)))) outdated.push([account, api]);
       if (arrivals.length) {
         news.push(...arrivals.map((id) => ({ email: account.email, id })));
         if (["text", "rich"].includes(settings.notice)) {
@@ -126,7 +129,11 @@ async function checkAll() {
   );
   await showBadge(accounts, states);
   troubled = states.some((state) => state.error);
-  if (!news.length) return;
+  if (news.length) await tell(news, settings);
+  for (const [account, api] of outdated) await prepareLists(account, api).catch(() => {});
+}
+
+async function tell(news, settings) {
   if (settings.notice === "window") await showNotice(news).catch(() => {});
   if (settings.sound) await playSound(settings.tone).catch(() => {});
   await wiggle().catch(() => {});

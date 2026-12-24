@@ -46,8 +46,8 @@ Google warns that the app is unverified and, in test mode, access expires every 
 | **Reads** | The unread count; sender, subject and preview of listed or announced messages; the text of the messages you open |
 | **Sends data to** | Google only (`accounts.google.com`, `gmail.googleapis.com`, `oauth2.googleapis.com`) |
 | **Saves on disk** | Account addresses, client IDs and options |
-| **Keeps in memory** | Access tokens (about an hour), counts and reply drafts, until the browser closes |
-| **Never saves** | Messages, passwords or history. No logs, no statistics |
+| **Keeps in memory** | Access tokens (about an hour), counts, reply drafts, and sender, subject and preview of the 20 latest messages in each list, until the browser closes |
+| **Never saves on disk** | Messages, passwords or history. No logs, no statistics |
 
 Good to know:
 

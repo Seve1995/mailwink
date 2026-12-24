@@ -24,6 +24,7 @@ const visited = []; // requests to hosts that are not Google
 
 execFileSync("openssl", ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2", "-subj", "/CN=test",
   "-keyout", join(work, "key.pem"), "-out", join(work, "cert.pem")], { stdio: "ignore", env: { ...process.env, MSYS_NO_PATHCONV: "1" } });
+let slow = 0; // milliseconds before the fake Gmail answers
 const server = createServer(
   { key: readFileSync(join(work, "key.pem")), cert: readFileSync(join(work, "cert.pem")) },
   async (request, response) => {
@@ -41,6 +42,7 @@ const server = createServer(
       if (request.method === "OPTIONS") return response.writeHead(204, cors).end();
       const { authorization } = request.headers;
       const box = boxes.find((b) => `Bearer ${b.token}` === authorization) ?? boxes[0];
+      if (slow) await sleep(slow);
       const { status, json } = box.api(request.method, url, authorization, body && JSON.parse(body));
       return response.writeHead(status, { ...cors, "Content-Type": "application/json" }).end(json && JSON.stringify(json));
     }
@@ -55,7 +57,7 @@ const browser = spawn(EDGE, [
   "--headless=new", "--remote-debugging-port=0", `--user-data-dir=${join(work, "profile")}`,
   `--load-extension=${ROOT}`, `--disable-extensions-except=${ROOT}`, "--lang=it", "--no-first-run",
   "--ignore-certificate-errors", `--host-resolver-rules=MAP * 127.0.0.1:${server.address().port}, EXCLUDE 127.0.0.1`,
-  "--autoplay-policy=no-user-gesture-required", "about:blank",
+  "--autoplay-policy=no-user-gesture-required", "--mute-audio", "about:blank",
 ], { stdio: "ignore" });
 
 const closed = new Promise((resolve) => browser.once("exit", resolve));
@@ -325,7 +327,9 @@ try {
     await click(notice, button("Segna come letto"));
     await until(() => !boxes[0].messages.get("w1").labelIds.includes("UNREAD"), "read from the window");
     await until(async () => !(await find()), "window closed");
-    assert.doesNotMatch(JSON.stringify(await worker.run("chrome.storage.session.get(null)")), /Finestra|Elena/);
+    const kept = await worker.run("chrome.storage.session.get(null).then((all) => JSON.stringify(all))");
+    assert.doesNotMatch(JSON.stringify(JSON.parse(kept).notice), /Finestra|Elena/);
+    assert.doesNotMatch(kept, /"parts"|"body"|"To"/, "previews may stay in memory, texts may not");
     boxes[0].add({ id: "w3", subject: "Da aprire", text: "Eccomi" });
     await checkMail();
     const again = await attach((await until(find, "second window")).targetId);
@@ -350,6 +354,18 @@ try {
     await setPace(30);
     boxes[0].messages.delete("vivo");
     boxes[0].history = boxes[0].history.filter(({ id }) => id !== "vivo");
+  });
+
+  await step("the list is ready before Gmail answers", async () => {
+    await options.run(`chrome.runtime.sendMessage({ type: "check" }).then(() => 1)`);
+    slow = 1500;
+    const early = await open("popup.html");
+    await early.see("document.querySelectorAll('.row').length === 20 && document.body.classList.contains('busy')", "saved list");
+    await click(early, byText("Tutti"));
+    await early.see("document.querySelectorAll('.row').length === 20 && document.body.classList.contains('busy')", "other list");
+    await early.see("!document.body.classList.contains('busy')", "refreshed");
+    assert.ok(await early.run(shows("Carica altri")));
+    slow = 0;
   });
 
   const popup = await open("popup.html");

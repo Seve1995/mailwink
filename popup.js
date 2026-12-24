@@ -1,4 +1,5 @@
-import { gmail } from "./lib/gmail.js";
+import { PAGE_SIZE, gmail } from "./lib/gmail.js";
+import { knownMessages, saveList, savedList } from "./lib/lists.js";
 import { buildReply, header, parseAddresses, readBody, repliesElsewhere, replyRecipients, sender } from "./lib/mime.js";
 import { emailDocument } from "./lib/sanitize.js";
 import { getAccounts, getSession, getSettings, setSession } from "./lib/store.js";
@@ -15,6 +16,7 @@ let messages = [];
 let loaded = false; // whether the list has been fetched for this account
 let openId = null;
 let nextPageToken;
+let changes = 0; // counts the actions, so that a list requested before one is requested again
 let visit = 0; // changes at every navigation, so late answers are ignored
 let toastTimer;
 
@@ -27,6 +29,13 @@ const setLabel = (message, label, on) => {
     copy.labelIds = (copy.labelIds ?? []).filter((l) => l !== label);
     if (on) copy.labelIds.push(label);
   }
+  remember();
+};
+// Keeps the list for the next time the popup opens.
+const remember = () => {
+  if (!loaded && !messages.length) return;
+  const list = unreadOnly ? messages.filter((m) => has(m, "UNREAD")) : messages;
+  saveList(account, unreadOnly, list.slice(0, PAGE_SIZE));
 };
 const refreshBadge = () => chrome.runtime.sendMessage({ type: "check" }).catch(() => {});
 const openTab = (url) => chrome.tabs.create({ url });
@@ -71,6 +80,7 @@ async function attempt(task) {
   notice.hidden = true;
   try {
     await task();
+    changes++;
     refreshBadge();
     return true;
   } catch (error) {
@@ -111,7 +121,7 @@ function listBar() {
   bar.replaceChildren(
     avatar({ name: account.email, email: account.email }),
     picker,
-    iconButton("refresh", t("refresh"), () => (refreshBadge(), loadList())),
+    iconButton("refresh", t("refresh"), () => (refreshBadge(), loadList()), { className: "icon refresh" }),
     iconButton("open", t("openGmail"), () => openTab(gmailUrl())),
     iconButton("settings", t("options"), () => openOptions()),
     el(
@@ -136,17 +146,35 @@ async function loadList() {
   openId = null;
   notice.hidden = true;
   listBar();
-  view.replaceChildren(el("p", { className: "empty" }, t("loading")));
+  const saved = await savedList(account, unreadOnly);
+  if (current !== visit) return;
+  loaded = false;
+  messages = saved ?? [];
+  nextPageToken = undefined;
+  // What is known appears at once; the answer from Gmail then corrects it.
+  if (messages.length) drawList();
+  else view.replaceChildren(el("p", { className: "empty" }, t("loading")));
+  document.body.classList.add("busy");
   try {
-    const page = await api.list({ unreadOnly });
-    if (current !== visit) return;
+    const known = await knownMessages(account);
+    let page, before;
+    do {
+      before = changes;
+      page = await api.list({ unreadOnly, known });
+      if (current !== visit) return;
+    } while (before !== changes);
+    const look = (list) => list.map((m) => [m.id, has(m, "UNREAD"), has(m, "STARRED")]).join();
+    const same = messages.length && !page.nextPageToken && look(messages) === look(page.messages);
     ({ messages, nextPageToken } = page);
     loaded = true;
-    drawList();
+    remember();
+    if (!same) drawList();
   } catch (error) {
     if (current !== visit) return;
-    view.replaceChildren();
+    if (!messages.length) view.replaceChildren();
     showError(error);
+  } finally {
+    if (current === visit) document.body.classList.remove("busy");
   }
 }
 
@@ -247,6 +275,7 @@ async function remove(message, action, inverse, done) {
   const target = api;
   if (!(await attempt(() => target[action](message.id)))) return;
   messages = messages.filter((m) => m.id !== message.id);
+  remember();
   if (!openId || openId === message.id) backToList();
   showToast(t(done), async () => {
     if ((await attempt(() => target[inverse](message.id))) && target === api && !openId) loadList();
@@ -295,6 +324,7 @@ function messageBar(message) {
 async function openMessage(id) {
   const current = ++visit;
   openId = id;
+  document.body.classList.remove("busy");
   notice.hidden = true;
   messageBar();
   view.replaceChildren(el("p", { className: "empty" }, t("loading")));

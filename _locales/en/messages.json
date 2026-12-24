@@ -384,7 +384,7 @@
     "message": "Privacy"
   },
   "privacyText": {
-    "message": "The extension talks only to Google. On this computer it saves your account addresses, client IDs and these options. Access tokens and reply drafts stay in memory until the browser closes. Messages are never saved."
+    "message": "The extension talks only to Google. On this computer it saves your account addresses, client IDs and these options. Access tokens, reply drafts and the sender, subject and preview of recent messages stay in memory until the browser closes. Messages are never saved on disk."
   },
   "googleConnections": {
     "message": "Permissions given to apps in your Google Account"

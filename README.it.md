@@ -57,8 +57,8 @@ Google avvisa che l'app non è verificata e, in modalità di test, l'accesso sca
 | **Cosa legge** | Numero dei non letti; mittente, oggetto e anteprima dei messaggi in elenco o da notificare; il testo solo dei messaggi che apri |
 | **Dove vanno i dati** | Solo tra il tuo browser e Google (`accounts.google.com`, `gmail.googleapis.com`, `oauth2.googleapis.com`) |
 | **Cosa salva sul disco** | Indirizzi degli account, ID client e opzioni |
-| **Cosa tiene in memoria** | Token di accesso (circa un'ora), conteggi, bozze di risposta. Si cancella alla chiusura del browser |
-| **Cosa non salva** | Messaggi, password, cronologia. Nessun log e nessuna statistica |
+| **Cosa tiene in memoria** | Token di accesso (circa un'ora), conteggi, bozze di risposta; mittente, oggetto e anteprima degli ultimi 20 messaggi di ogni elenco. Si cancella alla chiusura del browser |
+| **Cosa non salva sul disco** | Messaggi, password, cronologia. Nessun log e nessuna statistica |
 
 Limiti da conoscere:
 

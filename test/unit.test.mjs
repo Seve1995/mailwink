@@ -6,6 +6,7 @@ import { fakeGmail } from "./fake-gmail.mjs";
 import { CLIENT_ID, SCOPE, authUrl, getToken, parseRedirect, revoke } from "../lib/auth.js";
 import { badge, checkAccount } from "../lib/check.js";
 import { gmail } from "../lib/gmail.js";
+import { knownMessages, prepareLists, savedList } from "../lib/lists.js";
 import { buildReply, decodeBody, header, parseAddresses, readBody, repliesElsewhere, replyRecipients } from "../lib/mime.js";
 import { SOUNDS } from "../lib/sounds.js";
 import { DEFAULTS, forgetAccount, getAccounts, getClient, saveAccount, saveClient, setSession } from "../lib/store.js";
@@ -81,6 +82,37 @@ test("lists newest first, in pages, unread only or all", async () => {
   await api.markRead(["m24"]);
   assert.equal((await api.list()).messages[0].id, "m23");
   assert.equal((await api.list({ unreadOnly: false })).messages[0].id, "m24");
+});
+
+test("a known list needs only lists of IDs, and still shows the right labels", async () => {
+  for (let i = 0; i < 25; i++) box.add({ id: `m${i}` });
+  await saveAccount(account);
+  await prepareLists(account, api);
+  await api.markRead(["m24"]);
+  await api.star("m23", true);
+  box.add({ id: "new" });
+  const known = await knownMessages(account);
+  for (const unreadOnly of [true, false]) {
+    box.calls.length = 0;
+    const quick = await api.list({ unreadOnly, known });
+    assert.equal(box.calls.filter((c) => /messages\/./.test(c)).length, 1, "only the new message is fetched");
+    const plain = await api.list({ unreadOnly });
+    const look = ({ messages, nextPageToken }) => [messages.map((m) => [m.id, m.snippet, m.labelIds.toSorted()]), nextPageToken];
+    assert.deepEqual(look(quick), look(plain));
+  }
+});
+
+test("lists stay in memory, follow the Primary option and go with the account", async () => {
+  box.add({ id: "a", text: "SEGRETO" });
+  await saveAccount(account);
+  await prepareLists(account, api);
+  assert.equal((await savedList(account, true)).length, 1);
+  assert.equal(await savedList({ ...account, primaryOnly: true }, true), undefined);
+  assert.doesNotMatch(JSON.stringify(disk), /SEGRETO/);
+  assert.doesNotMatch(JSON.stringify(memory), /"parts"|"body"/);
+  await forgetAccount(account.email);
+  await prepareLists(account, api);
+  assert.deepEqual(Object.keys(memory).filter((key) => key.startsWith("list:")), []);
 });
 
 test("a message deleted while listing is skipped", async () => {

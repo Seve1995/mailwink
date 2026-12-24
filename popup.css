@@ -21,6 +21,9 @@ body.reading { height: 580px; }
 .compose:hover { filter: brightness(1.08); }
 .compose svg { width: 17px; height: 17px; }
 
+.busy .refresh svg { animation: turn 0.9s linear infinite; }
+@keyframes turn { to { transform: rotate(1turn); } }
+
 #notice { display: flex; align-items: center; gap: 8px; margin: 0 12px 8px; padding: 10px 14px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); }
 #notice span { flex: 1; }
 #view { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
