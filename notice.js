@@ -45,10 +45,10 @@ async function open(email, messageId) {
   clearTimeout(timer);
   await setSession("open", { email, messageId });
   await chrome.windows.update(windowId, {
-    width: 460,
-    height: 640,
-    left: screen.availLeft + screen.availWidth - 472,
-    top: screen.availTop + Math.max(0, screen.availHeight - 652),
+    width: 820,
+    height: 660,
+    left: screen.availLeft + screen.availWidth - 832,
+    top: screen.availTop + Math.max(0, screen.availHeight - 672),
   });
   location.replace("popup.html");
 }

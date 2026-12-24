@@ -110,7 +110,7 @@ async function open(page, scheme = "light") {
   const { targetId } = await command("Target.createTarget", { url: "about:blank" });
   const tab = await attach(targetId);
   if (page.startsWith("popup")) {
-    await tab.send("Emulation.setDeviceMetricsOverride", { width: 440, height: 580, deviceScaleFactor: 1.5, mobile: false });
+    await tab.send("Emulation.setDeviceMetricsOverride", { width: 800, height: 600, deviceScaleFactor: 1.5, mobile: false });
   }
   await tab.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: scheme }] });
   await tab.send("Page.navigate", { url: `chrome-extension://${ID}/${page}` });
@@ -465,7 +465,7 @@ try {
     await dark.see(shows("Riunione"));
     const height = await dark.run("document.body.offsetHeight");
     assert.ok(height < 300, `a short list makes a small popup: ${height}`);
-    await dark.send("Emulation.setDeviceMetricsOverride", { width: 440, height, deviceScaleFactor: 1.5, mobile: false });
+    await dark.send("Emulation.setDeviceMetricsOverride", { width: 800, height, deviceScaleFactor: 1.5, mobile: false });
     await dark.shot("short-dark");
     await dark.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "light" }] });
     await dark.shot("short-light");

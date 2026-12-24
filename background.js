@@ -177,7 +177,7 @@ chrome.notifications.onClicked.addListener(async (id) => {
   try {
     await chrome.action.openPopup();
   } catch {
-    await chrome.windows.create({ url: "popup.html", type: "popup", width: 460, height: 640 });
+    await chrome.windows.create({ url: "popup.html", type: "popup", width: 820, height: 660 });
   }
 });
 chrome.notifications.onButtonClicked.addListener(async (id, button) => {
