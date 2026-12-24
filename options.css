@@ -1,8 +1,9 @@
+body { background: var(--page); }
 main { max-width: 640px; margin: 0 auto; padding: 28px 20px 48px; }
 h1 { display: flex; align-items: center; gap: 12px; font-size: 22px; margin: 0 0 20px; }
 h2 { font-size: 16px; margin: 0 0 12px; }
 h3 { font-size: 14px; margin: 0 0 4px; }
-section { border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+section { border-radius: 22px; padding: 20px; background: var(--card); box-shadow: var(--shadow); margin-bottom: 16px; }
 section > :last-child { margin-bottom: 0; }
 p { margin: 0 0 10px; }
 a { color: var(--accent); }
@@ -20,6 +21,7 @@ ol li { margin-bottom: 12px; }
 ol .line { margin: 6px 0 0; }
 .line { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
 .line > input { flex: 1; min-width: 0; }
+.line > label,
 .line > span, .line > .check { flex: 1; }
 .check { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; }
 .line > .check { margin: 0; }

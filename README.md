@@ -1,8 +1,8 @@
-# Inbox Glance
+# Mailwink
 
 [Italiano](README.it.md)
 
-A small Chrome extension that shows your unread Gmail count, notifies you of new mail with a sound, and lets you read, archive, trash and answer messages from a popup. It works with one or more Gmail accounts.
+A small Chrome extension that shows your unread Gmail count, notifies you of new mail with a sound of your choice, and lets you read, archive, trash and answer messages from a popup. It works with one or more Gmail accounts.
 
 It uses the Gmail API through a Google Cloud project that **you** create. There is no server, no analytics and no third party between you and Google.
 
@@ -28,7 +28,7 @@ Google lets an app read mail only through a registered project. Because the proj
 3. Open the [Gmail API page](https://console.cloud.google.com/apis/library/gmail.googleapis.com), check that the new project is selected at the top, and press **Enable**.
 4. In the extension's options press **+ Add account**, paste the client ID, press **Save and add account**, and grant the Gmail permission.
 
-A Personal project accepts only the account that created it. For another account, repeat the steps with that account and paste the new ID under **Google setup**. Accounts already connected keep using their own.
+A Personal project accepts only the account that created it. For another account, repeat steps 1–3 with that account, then press **+ Add account** and choose it. Google refuses it because it does not belong to the first project, and the page shows where to paste the new ID. Accounts already connected keep using their own.
 
 <details>
 <summary>One project for several accounts</summary>
@@ -54,7 +54,7 @@ Good to know:
 - **The permission is broader than its use.** Moving a message to the trash requires `gmail.modify`, which also allows reading all mail and sending. It cannot delete permanently, bypassing the trash. The extension sends only when you press **Send**.
 - **Email content is treated as untrusted.** It is rebuilt from an allowlist and shown in a sandboxed frame without scripts. Remote images stay blocked until you press **Show images**, which may tell the sender that you opened the message.
 - **Disguises are pointed out.** A link whose text names another site shows its real destination, invisible characters are removed from names, and you are told when a reply would go to an address other than the sender's. This helps, but it does not detect every scam.
-- **Notifications go through the operating system**, which may keep the sender and subject in its notification center. You can turn them off.
+- **New mail is announced by a system notification**, which the extension withdraws after 12 seconds. The operating system handles sender, subject and preview in the meantime. In the options you can choose the extension's own window instead, or nothing.
 - **Authorization method.** The extension gets a token that lasts about an hour (OAuth implicit flow) and renews it through the Google session open in the browser. Google recommends another flow for websites, which here would mean storing a secret and a long-lived token on disk. The redirect that carries the token is intercepted by Chrome and does not reach any website.
 - The code has automated tests but has not had an independent security review.
 

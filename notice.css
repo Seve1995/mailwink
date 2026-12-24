@@ -1,0 +1,9 @@
+body { overflow: hidden; }
+article { display: flex; align-items: center; gap: 4px; padding-right: 8px; border-bottom: 1px solid var(--line); border-left: 3px solid var(--accent); }
+.open { flex: 1; min-width: 0; padding: 10px 12px; border: 0; background: none; text-align: left; }
+.open:hover { background: var(--soft); }
+.open:focus-visible { outline-offset: -2px; }
+.open span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.from { font-weight: 650; }
+.muted { font-size: 12.5px; }
+#list > p { margin: 0; padding: 8px 15px; }

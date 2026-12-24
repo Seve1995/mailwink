@@ -7,7 +7,8 @@ import { CLIENT_ID, SCOPE, authUrl, getToken, parseRedirect, revoke } from "../l
 import { badge, checkAccount } from "../lib/check.js";
 import { gmail } from "../lib/gmail.js";
 import { buildReply, decodeBody, header, parseAddresses, readBody, repliesElsewhere, replyRecipients } from "../lib/mime.js";
-import { forgetAccount, getAccounts, getClient, saveAccount, saveClient, setSession } from "../lib/store.js";
+import { SOUNDS } from "../lib/sounds.js";
+import { DEFAULTS, forgetAccount, getAccounts, getClient, saveAccount, saveClient, setSession } from "../lib/store.js";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const account = { email: "anna@example.com", clientId: "1-a.apps.googleusercontent.com" };
@@ -98,7 +99,7 @@ test("delete moves to the trash and can be undone", async () => {
 });
 
 test("the code has no permanent deletion", () => {
-  const code = ["popup.js", "background.js", "options.js", ...readdirSync(new URL("../lib", import.meta.url)).map((f) => `lib/${f}`)];
+  const code = ["popup.js", "notice.js", "background.js", "options.js", ...readdirSync(new URL("../lib", import.meta.url)).map((f) => `lib/${f}`)];
   for (const file of code) assert.doesNotMatch(read(file), /batchDelete|["'`]DELETE["'`]/, file);
 });
 
@@ -226,6 +227,21 @@ test("only messages that arrive after the first check are announced", async () =
   await api.markUnread(["old"]);
   ({ state, arrivals } = await checkAccount(api, state));
   assert.deepEqual(arrivals, []);
+});
+
+test("when nothing changed one small request is enough, and changes made elsewhere are counted", async () => {
+  box.add({ id: "a" });
+  const now = Date.now();
+  let { state } = await checkAccount(api, {}, now);
+  box.calls = [];
+  ({ state } = await checkAccount(api, state, now + 5_000));
+  assert.deepEqual([box.calls, state.unread], [["GET history"], 1]);
+  await api.markRead(["a"]); // as if read in Gmail
+  ({ state } = await checkAccount(api, state, now + 10_000));
+  assert.equal(state.unread, 0);
+  box.calls = [];
+  await checkAccount(api, state, now + 10 * 60_000);
+  assert.deepEqual(box.calls, ["GET history", "GET labels/INBOX"]);
 });
 
 test("mail that arrives while offline is announced afterwards", async () => {
@@ -356,7 +372,7 @@ test("nothing about tokens or messages reaches the disk, and only Google is cont
 });
 
 test("no file writes to the console or loads remote code", () => {
-  const files = ["background.js", "popup.js", "options.js", "offscreen.js", "popup.html", "options.html", "offscreen.html"];
+  const files = ["background.js", "popup.js", "options.js", "offscreen.js", "notice.js", "popup.html", "options.html", "offscreen.html", "notice.html"];
   for (const file of [...files, ...readdirSync(new URL("../lib", import.meta.url)).map((f) => `lib/${f}`)]) {
     assert.doesNotMatch(read(file), /console\.(log|debug|info|warn|error|dir|table|trace)|innerHTML|\beval\(|<script[^>]+https?:/, file);
   }
@@ -375,7 +391,9 @@ test("English and Italian have the same texts, and every text used exists", () =
   const [en, it] = ["en", "it"].map((l) => JSON.parse(read(`_locales/${l}/messages.json`)));
   assert.deepEqual(Object.keys(it), Object.keys(en));
   for (const key in en) assert.equal("placeholders" in it[key], "placeholders" in en[key], key);
-  for (const file of ["popup.js", "options.js", "background.js", "options.html", "lib/ui.js"]) {
-    for (const [, key] of read(file).matchAll(/(?:\bt\(|data-i18n=)"([a-zA-Z_]+)"/g)) assert.ok(key in en, `${file}: ${key}`);
+  for (const name in SOUNDS) assert.ok(`sound_${name}` in en && `sounds_${SOUNDS[name].group}` in en, name);
+  assert.ok(DEFAULTS.tone in SOUNDS);
+  for (const file of ["popup.js", "notice.js", "options.js", "background.js", "options.html", "lib/ui.js"]) {
+    for (const [, key] of read(file).matchAll(/(?:\bt\(|data-i18n(?:-label)?=)"([a-zA-Z_]+)"/g)) assert.ok(key in en, `${file}: ${key}`);
   }
 });

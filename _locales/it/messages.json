@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "Posta in vista"
+    "message": "Mailwink"
   },
   "extDescription": {
     "message": "Messaggi da leggere, notifiche e azioni rapide per i tuoi account Gmail. Nessun server, nessuna statistica."
@@ -25,6 +25,9 @@
   },
   "refresh": {
     "message": "Aggiorna"
+  },
+  "compose": {
+    "message": "Scrivi"
   },
   "openGmail": {
     "message": "Apri in Gmail"
@@ -247,28 +250,135 @@
   "alerts": {
     "message": "Controlli e avvisi"
   },
-  "interval": {
-    "message": "Controlla i nuovi messaggi ogni"
+  "everyLabel": {
+    "message": "Controlla i nuovi messaggi"
   },
-  "minutes": {
-    "message": "$VALUE$ min",
+  "live": {
+    "message": "In tempo reale (circa 5 s)"
+  },
+  "seconds": {
+    "message": "Ogni $VALUE$ s",
     "placeholders": {
       "value": {
         "content": "$1"
       }
     }
   },
-  "notifyLabel": {
-    "message": "Notifica con mittente e oggetto"
+  "minutes": {
+    "message": "Ogni $VALUE$ min",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "noticeLabel": {
+    "message": "Avvisa dei nuovi messaggi"
+  },
+  "noticeOff": {
+    "message": "No"
+  },
+  "noticeText": {
+    "message": "Notifica di testo"
+  },
+  "noticeRich": {
+    "message": "Notifica ricca"
+  },
+  "noticeWindow": {
+    "message": "Finestrella"
+  },
+  "sampleButton": {
+    "message": "Prova"
+  },
+  "sampleFrom": {
+    "message": "Anna Esempio"
+  },
+  "sampleSubject": {
+    "message": "Ecco come appare una nuova mail"
+  },
+  "sampleText": {
+    "message": "Mittente, oggetto e un'anteprima del testo."
+  },
+  "systemHint": {
+    "message": "Non appare nulla? Attiva le notifiche di Chrome nelle impostazioni di Windows, oppure scegli Finestrella."
   },
   "soundLabel": {
     "message": "Suono"
   },
   "testSound": {
-    "message": "Prova"
+    "message": "Ascolta"
+  },
+  "soundChoice": {
+    "message": "Suono di notifica"
+  },
+  "sounds_melodies": {
+    "message": "Melodie"
+  },
+  "sounds_calm": {
+    "message": "Rilassanti"
+  },
+  "sounds_brief": {
+    "message": "Brevi"
+  },
+  "sound_chime": {
+    "message": "Due note"
+  },
+  "sound_vibraphone": {
+    "message": "Vibrafono"
+  },
+  "sound_marimba": {
+    "message": "Marimba"
+  },
+  "sound_kalimba": {
+    "message": "Kalimba"
+  },
+  "sound_piano": {
+    "message": "Pianoforte"
+  },
+  "sound_harp": {
+    "message": "Arpa"
+  },
+  "sound_guitar": {
+    "message": "Chitarra"
+  },
+  "sound_musicbox": {
+    "message": "Carillon"
+  },
+  "sound_dawn": {
+    "message": "Alba"
+  },
+  "sound_bell": {
+    "message": "Campana"
+  },
+  "sound_bowl": {
+    "message": "Campana tibetana"
+  },
+  "sound_crystal": {
+    "message": "Cristallo"
+  },
+  "sound_breeze": {
+    "message": "Brezza"
+  },
+  "sound_drop": {
+    "message": "Gocce"
+  },
+  "sound_bird": {
+    "message": "Uccellino"
+  },
+  "sound_tap": {
+    "message": "Tocco"
+  },
+  "sound_bubble": {
+    "message": "Bolla"
+  },
+  "sound_knock": {
+    "message": "Toc toc"
+  },
+  "sound_beep": {
+    "message": "Doppio bip"
   },
   "markReadOnOpen": {
-    "message": "Segna come letto quando apro un messaggio qui"
+    "message": "Quando apro un'email nel popup, segnala come letta anche in Gmail"
   },
   "privacy": {
     "message": "Privacy"

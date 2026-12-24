@@ -1,8 +1,8 @@
-# Posta in vista (Inbox Glance)
+# Mailwink
 
 [English](README.md)
 
-Estensione per Chrome: numero di messaggi da leggere sull'icona, notifica con suono e un popup per leggere, archiviare, cestinare e rispondere senza aprire Gmail. Funziona con uno o più account Gmail.
+Estensione per Chrome: numero di messaggi da leggere sull'icona, notifica con un suono a scelta e un popup per leggere, archiviare, cestinare e rispondere senza aprire Gmail. Funziona con uno o più account Gmail.
 
 Usa la Gmail API con un progetto Google Cloud creato da te. Non passa da server di altri.
 
@@ -10,7 +10,7 @@ Usa la Gmail API con un progetto Google Cloud creato da te. Non passa da server 
 
 1. Apri `chrome://extensions` e attiva **Modalità sviluppatore**.
 2. Premi **Carica estensione non pacchettizzata**.
-3. Scegli la cartella `inbox-glance`, cioè quella che contiene direttamente `manifest.json`.
+3. Scegli la cartella che contiene direttamente `manifest.json`.
 
 Si apre la pagina delle opzioni. L'ID deve essere `dllbolhihmbllelomfcdmelnbpbhehek`. È fisso, anche se sposti la cartella.
 
@@ -30,7 +30,7 @@ Google permette a un'app di leggere la posta solo tramite un progetto registrato
 3. Apri la [pagina della Gmail API](https://console.cloud.google.com/apis/library/gmail.googleapis.com), controlla che in alto sia selezionato il nuovo progetto e premi **Abilita**.
 4. Nelle opzioni dell'estensione premi **+ Aggiungi account**, incolla l'ID client, premi **Salva e aggiungi account** e concedi il permesso per Gmail.
 
-Un progetto Personal accetta solo l'account che lo ha creato. Per un altro account ripeti i passaggi con quell'account e incolla il nuovo ID in **Configurazione Google**. Ogni account già collegato continua a usare il proprio.
+Un progetto Personal accetta solo l'account che lo ha creato. Per un altro account ripeti i passaggi 1–3 con quell'account, poi premi **+ Aggiungi account** e sceglilo. Google lo rifiuta perché non appartiene al primo progetto, e la pagina mostra dove incollare il nuovo ID. Ogni account già collegato continua a usare il proprio.
 
 <details>
 <summary>Un solo progetto per più account</summary>
@@ -64,7 +64,7 @@ Limiti da conoscere:
 
 - **Il permesso è più ampio dell'uso.** Per spostare nel cestino Google richiede `gmail.modify`, che permette anche di leggere tutta la posta e inviare. Non permette di eliminare definitivamente saltando il cestino. L'estensione invia solo quando premi **Invia**.
 - **I travestimenti vengono segnalati.** Se il testo di un link nomina un altro sito, accanto compare la vera destinazione. I caratteri invisibili vengono tolti dai nomi e sei avvisato se la risposta andrebbe a un indirizzo diverso dal mittente. È un aiuto, non riconosce ogni truffa.
-- **Le notifiche passano da Windows**, che può mostrare mittente e oggetto nel centro notifiche. Le puoi disattivare nelle opzioni.
+- **I nuovi messaggi appaiono in una notifica di Windows**, che l'estensione ritira dopo 12 secondi. Nel frattempo mittente, oggetto e anteprima passano da Windows. Le notifiche vanno abilitate per Chrome. Nelle opzioni puoi scegliere invece la finestrella dell'estensione, oppure nessun avviso.
 - **Le immagini remote sono bloccate.** Se premi **Mostra immagini**, il browser contatta i server scelti dal mittente, che può scoprire che hai aperto il messaggio.
 - **I link** portano fuori da Google. Passaci sopra il mouse per vedere l'indirizzo vero.
 - **Tipo di autorizzazione.** L'estensione riceve un token che dura circa un'ora e lo rinnova usando la sessione Google aperta nel browser. Google consiglia ai siti web un altro metodo, che qui obbligherebbe a salvare sul disco un segreto e un token di lunga durata. Il rischio che Google segnala è l'intercettazione del token durante il reindirizzamento: qui il reindirizzamento viene fermato da Chrome e non raggiunge alcun sito. Se Google ritirasse questo metodo, l'estensione andrebbe aggiornata.

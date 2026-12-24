@@ -12,6 +12,7 @@ export function fakeGmail(email = "anna@example.com") {
     issued: 0,
     fail: null, // { status, reason } answered to every API call
     signedIn: true, // whether a silent authorization succeeds
+    refused: false, // whether Google refuses the account, as Personal projects do
     grant: SCOPE,
     sent: [],
     calls: [],
@@ -46,6 +47,7 @@ export function fakeGmail(email = "anna@example.com") {
       const query = new URL(url).searchParams;
       const answer = new URLSearchParams({ state: query.get("state") });
       if (query.get("prompt") === "none" && !box.signedIn) answer.set("error", "login_required");
+      else if (box.refused) answer.set("error", "access_denied");
       else {
         box.token = `token-${email}-${++box.issued}`;
         answer.set("access_token", box.token);
@@ -67,6 +69,7 @@ export function fakeGmail(email = "anna@example.com") {
       const newest = [...box.messages.values()].reverse();
       const change = (message, { addLabelIds = [], removeLabelIds = [] }) => {
         message.labelIds = [...new Set([...message.labelIds, ...addLabelIds])].filter((l) => !removeLabelIds.includes(l));
+        box.history.push({ at: ++box.historyId, id: message.id, labelsOnly: true });
       };
 
       if (path === "profile") return ok({ emailAddress: email, historyId: String(box.historyId) });
@@ -79,7 +82,10 @@ export function fakeGmail(email = "anna@example.com") {
         if (start < 100) return { status: 404, json: {} };
         const history = box.history
           .filter((h) => h.at > start)
-          .map(({ id }) => ({ messagesAdded: [{ message: { id, labelIds: box.messages.get(id).labelIds } }] }));
+          .map(({ id, labelsOnly }) => {
+            const entry = [{ message: { id, labelIds: box.messages.get(id)?.labelIds ?? [] } }];
+            return labelsOnly ? { labelsAdded: entry } : { messagesAdded: entry };
+          });
         return ok({ history, historyId: String(box.historyId) });
       }
       if (path === "messages") {

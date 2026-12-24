@@ -15,7 +15,7 @@ const EDGE = process.env.BROWSER ?? "C:/Program Files (x86)/Microsoft/Edge/Appli
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const ID = "dllbolhihmbllelomfcdmelnbpbhehek";
 const shots = process.argv[2];
-const work = mkdtempSync(join(tmpdir(), "inbox-glance-"));
+const work = mkdtempSync(join(tmpdir(), "mailwink-"));
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const boxes = [fakeGmail("anna@example.com"), fakeGmail("lavoro@example.com")];
@@ -175,14 +175,26 @@ try {
     await until(async () => (await targets()).some((x) => x.url === `chrome-extension://${ID}/options.html`), "options tab");
     options = await open("options.html");
     await options.see(`document.getElementById("redirect").value === "https://${ID}.chromiumapp.org/"`);
-    assert.equal(await options.run("document.querySelector('h1').innerText"), "Posta in vista");
+    assert.equal(await options.run("document.querySelector('h1').innerText"), "Mailwink");
   });
+
+  const setPace = async (value) => {
+    await options.run(`(() => { const s = document.getElementById("every"); s.value = "${value}"; s.dispatchEvent(new Event("change")); })()`);
+    await options.see(`chrome.storage.local.get("settings").then(({ settings }) => settings.every === ${value})`);
+  };
 
   const connect = async (box) => {
     signingIn = box;
     await options.run(`document.getElementById("add").click()`);
     await options.see(shows(`Collegato: ${box.email}`));
   };
+
+  await step("checks live unless told otherwise", async () => {
+    assert.equal(await options.run(`document.getElementById("every").selectedOptions[0].textContent`), "In tempo reale (circa 5 s)");
+    assert.equal(await worker.run(`chrome.alarms.get("check").then((a) => a.periodInMinutes)`), 0.5);
+    await setPace(30); // the other steps ask for each check
+    await until(async () => (await worker.run(`chrome.alarms.get("check").then((a) => a.periodInMinutes)`)) === 30, "alarm");
+  });
 
   await step("without a Google project, Add account explains the setup", async () => {
     await options.run(`document.getElementById("add").click()`);
@@ -205,6 +217,18 @@ try {
     assert.equal(await worker.run("chrome.action.getBadgeText({})"), "23");
   });
 
+  await step("the setup disappears once connected, and returns if another account is refused", async () => {
+    assert.equal(await options.run(`document.getElementById("setup").checkVisibility()`), false);
+    signingIn = boxes[1];
+    boxes[1].refused = true;
+    await options.run(`document.getElementById("add").click()`);
+    await options.see(`${shows("rifiutato da Google")} && document.getElementById("client").checkVisibility()`);
+    assert.equal(await options.run(`document.getElementById("client").value`), "");
+    boxes[1].refused = false;
+    await options.run("location.reload()");
+    await options.see(`${shows(boxes[0].email)} && !document.getElementById("setup").checkVisibility()`);
+  });
+
   await step("a second account needs only one click, and adds up", async () => {
     boxes[1].add({ id: "riunione", from: "Carla <carla@example.com>", subject: "Riunione", text: "Alle 10" });
     await connect(boxes[1]);
@@ -213,6 +237,7 @@ try {
   });
 
   await step("a new message is announced once, with sound", async () => {
+    await options.run(`(() => { const s = document.getElementById("notice"); s.value = "text"; s.dispatchEvent(new Event("change")); })()`);
     await worker.run(`globalThis.shown = []; const make = chrome.notifications.create.bind(chrome.notifications);
       chrome.notifications.create = (id, o) => (shown.push(o), make(id, o)); 1`);
     boxes[0].add({ id: "nuovo", from: "Dario <dario@example.com>", subject: "Pranzo?", text: "Domani?" });
@@ -228,11 +253,114 @@ try {
     await sound.see("rung === 1", "sound played to the end");
   });
 
+  await step("every sound can be heard, without distortion, and the choice is used", async () => {
+    const heard = await options.run(`import("./lib/sounds.js").then(({ SOUNDS, play }) => Promise.all(Object.keys(SOUNDS).map(async (name) => {
+      const rate = 44100;
+      const context = new OfflineAudioContext(1, rate * 4, rate);
+      let ended = 0;
+      play(context, name).then(() => (ended = 1));
+      const samples = (await context.startRendering()).getChannelData(0);
+      const peak = (part) => part.reduce((max, x) => Math.max(max, Math.abs(x)), 0);
+      let loudest = 0; // strongest 0.4 s, in decibels
+      for (let i = 0; i < rate * 2; i += 4410) loudest = Math.max(loudest, samples.subarray(i, i + rate * 0.4).reduce((sum, x) => sum + x * x, 0));
+      return { name, ended, peak: peak(samples), after: peak(samples.subarray(rate * 3.6)), volume: 10 * Math.log10(loudest / rate / 0.4) };
+    })))`);
+    assert.equal(heard.length, await options.run("document.querySelectorAll('#tone optgroup option').length"));
+    for (const s of heard) assert.ok(s.ended && s.peak < 0.8 && s.after < 0.001, JSON.stringify(s));
+    const volumes = heard.map((s) => s.volume);
+    assert.ok(Math.max(...volumes) - Math.min(...volumes) < 8, `similar volume: ${volumes}`);
+    const sound = await attach((await targets()).find((x) => x.url.endsWith("offscreen.html")).targetId);
+    await sound.run(`globalThis.tones = []; chrome.runtime.onMessage.addListener((m) => { if (m.type === "play") tones.push(m.tone); }); 1`);
+    await options.run(`(() => { const s = document.getElementById("tone"); s.value = "harp"; s.dispatchEvent(new Event("change")); })()`);
+    await sound.see(`tones.join() === "harp"`, "preview when choosing");
+    await options.see(`chrome.storage.local.get("settings").then(({ settings }) => settings.tone === "harp")`);
+    boxes[0].add({ id: "arpa", subject: "Con l'arpa" });
+    await options.run(`chrome.runtime.sendMessage({ type: "check" })`);
+    await sound.see(`tones.join() === "harp,harp"`, "chosen sound on arrival");
+    boxes[0].messages.delete("arpa");
+    boxes[0].history = boxes[0].history.filter(({ id }) => id !== "arpa");
+    await options.run(`document.getElementById("tone").scrollIntoView({ block: "center" })`);
+    await options.shot("sounds-light");
+  });
+
+  await step("a rich notification has a preview and working buttons", async () => {
+    await options.run(`(() => { const s = document.getElementById("notice"); s.value = "rich"; s.dispatchEvent(new Event("change")); })()`);
+    await options.see(`chrome.storage.local.get("settings").then(({ settings }) => settings.notice === "rich")`);
+    await worker.run("shown.length = 0");
+    await options.run(`document.getElementById("sample").click()`);
+    await worker.see("shown.length === 1 && shown[0].buttons.length === 2", "sample");
+    boxes[0].add({ id: "r1", from: "Gaia <gaia@example.com>", subject: "Cena", text: "Tu & io" });
+    boxes[0].add({ id: "r2", from: "Ivo <ivo@example.com>", subject: "Treno" });
+    await options.run(`chrome.runtime.sendMessage({ type: "check" }).then(() => 1)`);
+    const last = await worker.run("shown.slice(1).map((o) => [o.title, o.message, o.buttons.map((b) => b.title).join()])");
+    assert.deepEqual(last[0], ["Gaia", "Cena\nTu & io", "Segna come letto,Sposta nel cestino"]);
+    assert.equal(last.length, 2);
+    await worker.run(`chrome.notifications.onButtonClicked.dispatch("mail|anna@example.com|r1", 0); chrome.notifications.onButtonClicked.dispatch("mail|anna@example.com|r2", 1); 1`);
+    await until(() => !boxes[0].messages.get("r1").labelIds.includes("UNREAD") && boxes[0].messages.get("r2").labelIds.includes("TRASH"), "buttons");
+    for (const id of ["r1", "r2"]) boxes[0].messages.delete(id);
+    boxes[0].history = boxes[0].history.filter(({ id }) => !/^r\d/.test(id));
+    await options.shot("notice-options-light");
+  });
+
+  await step("new mail opens the extension's own window, which acts, adds up and closes", async () => {
+    const find = async () => (await targets()).find((x) => x.url.endsWith("notice.html"));
+    const checkMail = () => options.run(`chrome.runtime.sendMessage({ type: "check" }).then(() => 1)`);
+    await options.run(`(() => { const s = document.getElementById("notice"); s.value = "window"; s.dispatchEvent(new Event("change")); })()`);
+    await options.see(`chrome.storage.local.get("settings").then(({ settings }) => settings.notice === "window")`);
+    await worker.run(`globalThis.icons = []; const set = chrome.action.setIcon.bind(chrome.action);
+      chrome.action.setIcon = (o) => (icons.push(Object.keys(o)[0]), set(o)); 1`);
+    boxes[0].add({ id: "w1", from: "Elena <elena@example.com>", subject: "Finestra", text: "Uno & due" });
+    await checkMail();
+    const target = await until(find, "notice window");
+    const notice = await attach(target.targetId);
+    await notice.see(`${shows("Finestra")} && ${shows("Elena")}`);
+    await notice.shot("notice-light");
+    await worker.see(`icons.length > 20 && icons.at(-1) === "path"`, "icon animation, then the normal icon");
+    boxes[0].add({ id: "w2", from: "Fabio <fabio@example.com>", subject: "Seconda" });
+    await checkMail();
+    await notice.see("document.querySelectorAll('article').length === 2");
+    assert.equal((await targets()).filter((x) => x.url.endsWith("notice.html")).length, 1);
+    await click(notice, button("Sposta nel cestino")); // newest first
+    await until(() => boxes[0].messages.get("w2").labelIds.includes("TRASH"), "trash from the window");
+    await click(notice, button("Segna come letto"));
+    await until(() => !boxes[0].messages.get("w1").labelIds.includes("UNREAD"), "read from the window");
+    await until(async () => !(await find()), "window closed");
+    assert.doesNotMatch(JSON.stringify(await worker.run("chrome.storage.session.get(null)")), /Finestra|Elena/);
+    boxes[0].add({ id: "w3", subject: "Da aprire", text: "Eccomi" });
+    await checkMail();
+    const again = await attach((await until(find, "second window")).targetId);
+    await again.see("!!document.querySelector('.open')");
+    await again.run("document.querySelector('.open').click()");
+    await again.see(`location.pathname === "/popup.html" && !!document.querySelector("iframe") && ${shows("Da aprire")}`);
+    await again.run("window.close()").catch(() => {});
+    for (const id of ["w1", "w2", "w3"]) boxes[0].messages.delete(id);
+    boxes[0].history = boxes[0].history.filter(({ id }) => !/^w\d/.test(id));
+  });
+
+  await step("live: new mail and mail read elsewhere show up by themselves", async () => {
+    const count = () => worker.run("chrome.action.getBadgeText({})");
+    await options.run(`(() => { const s = document.getElementById("notice"); s.value = "off"; s.dispatchEvent(new Event("change")); })()`);
+    await options.run(`chrome.runtime.sendMessage({ type: "check" }).then(() => 1)`);
+    const before = Number(await count());
+    await setPace(0);
+    boxes[0].add({ id: "vivo", subject: "Subito" });
+    await until(async () => Number(await count()) === before + 1, "live arrival");
+    boxes[0].api("POST", "https://gmail.googleapis.com/gmail/v1/users/me/messages/batchModify", `Bearer ${boxes[0].token}`, { ids: ["vivo"], removeLabelIds: ["UNREAD"] });
+    await until(async () => Number(await count()) === before, "live reading");
+    await setPace(30);
+    boxes[0].messages.delete("vivo");
+    boxes[0].history = boxes[0].history.filter(({ id }) => id !== "vivo");
+  });
+
   const popup = await open("popup.html");
   await step("popup lists unread mail and loads more", async () => {
     await popup.see(shows("Pranzo?"));
     assert.equal(await popup.run("document.querySelectorAll('.row').length"), 20);
+    assert.ok(Number(await popup.run("document.querySelector('.count').textContent")) > 0);
+    await popup.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 200, y: 230 });
+    await sleep(300);
     await popup.shot("list-light");
+    assert.ok(await popup.run("document.documentElement.scrollHeight <= innerHeight && document.documentElement.scrollWidth <= innerWidth"), "no outer scrollbars");
     await click(popup, byText("Carica altri"));
     await popup.see("document.querySelectorAll('.row').length === 24");
     await popup.see(shows("ecco le foto & un saluto"));
@@ -319,6 +447,12 @@ try {
     await dark.shot("list-dark");
     await dark.run(`(() => { const s = document.querySelector("#bar select"); s.value = "lavoro@example.com"; s.dispatchEvent(new Event("change")); })()`);
     await dark.see(shows("Riunione"));
+    const height = await dark.run("document.body.offsetHeight");
+    assert.ok(height < 300, `a short list makes a small popup: ${height}`);
+    await dark.send("Emulation.setDeviceMetricsOverride", { width: 440, height, deviceScaleFactor: 1.5, mobile: false });
+    await dark.shot("short-dark");
+    await dark.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "light" }] });
+    await dark.shot("short-light");
     await click(dark, button("Segna come letti tutti quelli in elenco"));
     await until(() => !boxes[1].messages.get("riunione").labelIds.includes("UNREAD"), "all read");
     const page = await open("options.html", "dark");
@@ -342,7 +476,7 @@ try {
 
   await step("the disk holds only addresses, client IDs and options", async () => {
     const saved = await worker.run("chrome.storage.local.get(null)");
-    assert.deepEqual(Object.keys(saved).sort(), ["accounts", "client"]);
+    assert.deepEqual(Object.keys(saved).sort(), ["accounts", "client", "settings"]);
     assert.deepEqual(Object.keys(saved.accounts[0]).sort(), ["clientId", "email", "primaryOnly"]);
   });
 

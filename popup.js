@@ -2,7 +2,7 @@ import { gmail } from "./lib/gmail.js";
 import { buildReply, header, parseAddresses, readBody, repliesElsewhere, replyRecipients, sender } from "./lib/mime.js";
 import { emailDocument } from "./lib/sanitize.js";
 import { getAccounts, getSession, getSettings, setSession } from "./lib/store.js";
-import { el, errorText, iconButton, t } from "./lib/ui.js";
+import { avatar, decodeEntities, el, errorText, iconButton, labelledButton, t } from "./lib/ui.js";
 
 const bar = document.getElementById("bar");
 const notice = document.getElementById("notice");
@@ -32,6 +32,7 @@ const refreshBadge = () => chrome.runtime.sendMessage({ type: "check" }).catch((
 const openTab = (url) => chrome.tabs.create({ url });
 const gmailUrl = (path = "inbox") =>
   `https://mail.google.com/mail/?authuser=${encodeURIComponent(account.email)}#${path}`;
+const composeUrl = () => `https://mail.google.com/mail/?authuser=${encodeURIComponent(account.email)}&view=cm&fs=1&tf=1`;
 
 function when(message) {
   const date = new Date(Number(message.internalDate));
@@ -80,32 +81,54 @@ async function attempt(task) {
 
 // ---- List ----
 
+async function showCount() {
+  const count = bar.querySelector(".count");
+  const state = await getSession(`state:${account.email}`);
+  if (count) count.textContent = state?.unread ? String(state.unread) : "";
+}
+
 function listBar() {
+  document.body.classList.remove("reading");
   const picker =
     accounts.length > 1
       ? el(
           "select",
-          { "aria-label": t("account"), onchange: (event) => (selectAccount(event.target.value), loadList()) },
+          {
+            className: "title",
+            "aria-label": t("account"),
+            onchange: (event) => (selectAccount(event.target.value), loadList()),
+          },
           ...accounts.map(({ email }) => el("option", { value: email, selected: email === account.email }, email)),
         )
       : el("span", { className: "title", title: account.email }, account.email);
-  bar.replaceChildren(
-    picker,
+  const segment = (label, value, ...more) =>
     el(
-      "select",
-      {
-        "aria-label": t("show"),
-        style: "flex:none",
-        onchange: (event) => ((unreadOnly = event.target.value === "unread"), loadList()),
-      },
-      el("option", { value: "unread", selected: unreadOnly }, t("showUnread")),
-      el("option", { value: "all", selected: !unreadOnly }, t("showAll")),
-    ),
-    iconButton("allRead", t("markAllRead"), markAllRead),
+      "button",
+      { type: "button", "aria-pressed": String(unreadOnly === value), onclick: () => ((unreadOnly = value), loadList()) },
+      label,
+      ...more,
+    );
+  bar.replaceChildren(
+    avatar({ name: account.email, email: account.email }),
+    picker,
     iconButton("refresh", t("refresh"), () => (refreshBadge(), loadList())),
     iconButton("open", t("openGmail"), () => openTab(gmailUrl())),
     iconButton("settings", t("options"), () => openOptions()),
+    el(
+      "div",
+      { className: "tools" },
+      el(
+        "div",
+        { className: "segments", role: "group", "aria-label": t("show") },
+        segment(t("showUnread"), true, el("span", { className: "count" })),
+        segment(t("showAll"), false),
+      ),
+      el("span", { className: "space" }),
+      iconButton("allRead", t("markAllRead"), markAllRead),
+      labelledButton("compose", t("compose"), () => openTab(composeUrl()), "compose"),
+    ),
   );
+  showCount();
 }
 
 async function loadList() {
@@ -158,24 +181,29 @@ function drawList() {
 
 function drawRow(message) {
   const unread = has(message, "UNREAD");
-  // Gmail sends the preview with HTML entities; the parser only decodes them.
-  const snippet = new DOMParser().parseFromString(message.snippet ?? "", "text/html").body.textContent;
+  const [read, star, ...others] = actionButtons(message);
   return el(
     "article",
     { className: unread ? "row unread" : "row" },
     el(
       "button",
       { type: "button", className: "open", onclick: () => openMessage(message.id) },
+      avatar(sender(message)),
       el(
         "span",
-        { className: "top" },
-        el("span", { className: "from", title: sender(message).email }, sender(message).name),
-        el("time", {}, when(message)),
+        { className: "text" },
+        el(
+          "span",
+          { className: "top" },
+          el("span", { className: "from", title: sender(message).email }, sender(message).name),
+          el("time", {}, when(message)),
+        ),
+        el("span", { className: "subject" }, subjectOf(message)),
+        el("span", { className: "snippet" }, decodeEntities(message.snippet)),
       ),
-      el("span", { className: "subject" }, subjectOf(message)),
-      el("span", { className: "snippet" }, snippet),
     ),
-    el("div", { className: "actions" }, ...actionButtons(message)),
+    el("div", { className: "actions" }, read, ...others),
+    star,
   );
 }
 
@@ -253,6 +281,7 @@ function backToList() {
 }
 
 function messageBar(message) {
+  document.body.classList.add("reading");
   bar.replaceChildren(
     iconButton("back", t("back"), backToList),
     el("span", { className: "title" }),
@@ -319,10 +348,15 @@ function drawMessage(message, { blocks, attachments }, draft) {
     el(
       "div",
       { className: "head" },
-      el("h1", {}, subjectOf(message)),
-      el("p", {}, from.email && from.email !== from.name ? `${from.name} <${from.email}>` : from.name),
-      el("p", { className: "muted" }, to ? `${t("to", to)} · ${date}` : date),
-      attachments.length > 0 && el("p", { className: "muted" }, t("attachments", attachments.join(", "))),
+      avatar(from),
+      el(
+        "div",
+        {},
+        el("h1", {}, subjectOf(message)),
+        el("p", {}, from.email && from.email !== from.name ? `${from.name} <${from.email}>` : from.name),
+        el("p", { className: "muted" }, to ? `${t("to", to)} · ${date}` : date),
+        attachments.length > 0 && el("p", { className: "muted" }, t("attachments", attachments.join(", "))),
+      ),
     ),
     images || "",
     frame,
@@ -397,6 +431,10 @@ function selectAccount(email) {
   setSession("selected", account.email);
 }
 
+chrome.storage.session.onChanged.addListener((changes) => {
+  if (account && changes[`state:${account.email}`]) showCount();
+});
+
 async function start() {
   document.documentElement.lang = locale;
   [accounts, settings] = await Promise.all([getAccounts(), getSettings()]);
@@ -411,6 +449,7 @@ async function start() {
     );
     return;
   }
+  refreshBadge();
   const requested = await getSession("open");
   await setSession("open");
   selectAccount(requested?.email ?? (await getSession("selected")));

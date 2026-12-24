@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "Inbox Glance"
+    "message": "Mailwink"
   },
   "extDescription": {
     "message": "Unread count, notifications and quick actions for your own Gmail accounts. No server, no statistics."
@@ -25,6 +25,9 @@
   },
   "refresh": {
     "message": "Refresh"
+  },
+  "compose": {
+    "message": "Compose"
   },
   "openGmail": {
     "message": "Open in Gmail"
@@ -247,28 +250,135 @@
   "alerts": {
     "message": "Checks and alerts"
   },
-  "interval": {
-    "message": "Check for new messages every"
+  "everyLabel": {
+    "message": "Check for new messages"
   },
-  "minutes": {
-    "message": "$VALUE$ min",
+  "live": {
+    "message": "Live (about 5 s)"
+  },
+  "seconds": {
+    "message": "Every $VALUE$ s",
     "placeholders": {
       "value": {
         "content": "$1"
       }
     }
   },
-  "notifyLabel": {
-    "message": "Notification with sender and subject"
+  "minutes": {
+    "message": "Every $VALUE$ min",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "noticeLabel": {
+    "message": "Announce new messages"
+  },
+  "noticeOff": {
+    "message": "Off"
+  },
+  "noticeText": {
+    "message": "Text notification"
+  },
+  "noticeRich": {
+    "message": "Rich notification"
+  },
+  "noticeWindow": {
+    "message": "Small window"
+  },
+  "sampleButton": {
+    "message": "Try it"
+  },
+  "sampleFrom": {
+    "message": "Anna Example"
+  },
+  "sampleSubject": {
+    "message": "This is how new mail looks"
+  },
+  "sampleText": {
+    "message": "Sender, subject and a preview of the text."
+  },
+  "systemHint": {
+    "message": "Nothing appears? Turn on notifications for the browser in the system settings, or choose Small window."
   },
   "soundLabel": {
     "message": "Sound"
   },
   "testSound": {
-    "message": "Test"
+    "message": "Listen"
+  },
+  "soundChoice": {
+    "message": "Notification sound"
+  },
+  "sounds_melodies": {
+    "message": "Melodies"
+  },
+  "sounds_calm": {
+    "message": "Calm"
+  },
+  "sounds_brief": {
+    "message": "Brief"
+  },
+  "sound_chime": {
+    "message": "Two notes"
+  },
+  "sound_vibraphone": {
+    "message": "Vibraphone"
+  },
+  "sound_marimba": {
+    "message": "Marimba"
+  },
+  "sound_kalimba": {
+    "message": "Kalimba"
+  },
+  "sound_piano": {
+    "message": "Soft piano"
+  },
+  "sound_harp": {
+    "message": "Harp"
+  },
+  "sound_guitar": {
+    "message": "Guitar"
+  },
+  "sound_musicbox": {
+    "message": "Music box"
+  },
+  "sound_dawn": {
+    "message": "Dawn"
+  },
+  "sound_bell": {
+    "message": "Bell"
+  },
+  "sound_bowl": {
+    "message": "Singing bowl"
+  },
+  "sound_crystal": {
+    "message": "Crystal"
+  },
+  "sound_breeze": {
+    "message": "Breeze"
+  },
+  "sound_drop": {
+    "message": "Drops"
+  },
+  "sound_bird": {
+    "message": "Little bird"
+  },
+  "sound_tap": {
+    "message": "Tap"
+  },
+  "sound_bubble": {
+    "message": "Bubble"
+  },
+  "sound_knock": {
+    "message": "Knock"
+  },
+  "sound_beep": {
+    "message": "Double beep"
   },
   "markReadOnOpen": {
-    "message": "Mark as read when I open a message here"
+    "message": "When I open a message in the popup, mark it as read in Gmail too"
   },
   "privacy": {
     "message": "Privacy"

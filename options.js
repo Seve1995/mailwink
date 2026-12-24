@@ -1,5 +1,6 @@
 import { CLIENT_ID, requestToken, revoke } from "./lib/auth.js";
 import { gmail } from "./lib/gmail.js";
+import { SOUNDS } from "./lib/sounds.js";
 import {
   forgetAccount, getAccounts, getClient, getSession, getSettings, saveAccount, saveClient, saveSettings, setSession,
 } from "./lib/store.js";
@@ -27,17 +28,26 @@ async function connect(clientId, email) {
     await chrome.runtime.sendMessage({ type: "check" });
     say(t("connected", emailAddress));
   } catch (error) {
+    // Adding another account was refused: it probably needs a project of its own.
+    if (!email && error.code === "denied") showSetup();
     // Right after authorizing, "expired" would be misleading: the token was refused.
     say(errorText(error.code === "expired" ? "oauth" : error), true);
   }
   await drawAccounts();
 }
 
+// The setup is on the page only while it is needed.
+function showSetup() {
+  $("client").value = "";
+  $("setup").hidden = false;
+  $("setup").open = true;
+}
+
 // One click once the Google project is known; before that, shows how to create it.
 async function addAccount() {
   const client = await getClient();
   if (client) return connect(client);
-  $("setup").open = true;
+  showSetup();
   say(t("setupFirst"));
 }
 
@@ -58,6 +68,7 @@ const statusText = ({ error, unread }) => (error ? errorText(error) : t("unreadC
 
 async function drawAccounts() {
   const accounts = await getAccounts();
+  $("setup").hidden = accounts.length > 0 && !$("setup").open;
   const states = await Promise.all(accounts.map(({ email }) => getSession(`state:${email}`)));
   $("accounts").replaceChildren(
     ...accounts.map((account, index) =>
@@ -107,14 +118,33 @@ async function start() {
   };
 
   const settings = await getSettings();
-  $("interval").append(...[1, 2, 5, 15, 30].map((n) => el("option", { value: n }, t("minutes", n))));
-  $("interval").value = settings.interval;
-  $("interval").onchange = (event) => saveSettings({ interval: Number(event.target.value) });
-  for (const id of ["notify", "sound", "markReadOnOpen"]) {
+  const pace = (n) => (n === 0 ? t("live") : n < 1 ? t("seconds", n * 60) : t("minutes", n));
+  $("every").append(...[0, 0.5, 1, 2, 5, 15, 30, 60].map((n) => el("option", { value: n }, pace(n))));
+  $("every").value = settings.every;
+  $("every").onchange = (event) => saveSettings({ every: Number(event.target.value) });
+  for (const id of ["sound", "markReadOnOpen"]) {
     $(id).checked = settings[id];
     $(id).onchange = (event) => saveSettings({ [id]: event.target.checked });
   }
-  $("test").onclick = () => chrome.runtime.sendMessage({ type: "sound" });
+  const showHint = () => {
+    $("systemHint").hidden = !["text", "rich"].includes($("notice").value);
+    $("sample").disabled = $("notice").value === "off";
+  };
+  $("notice").value = settings.notice;
+  $("notice").onchange = () => (saveSettings({ notice: $("notice").value }), showHint());
+  $("sample").onclick = () => chrome.runtime.sendMessage({ type: "sample", style: $("notice").value });
+  showHint();
+  const listen = () => chrome.runtime.sendMessage({ type: "sound", tone: $("tone").value });
+  const groups = Object.groupBy(Object.keys(SOUNDS), (name) => SOUNDS[name].group);
+  for (const [group, names] of Object.entries(groups)) {
+    const options = names.map((name) => el("option", { value: name, selected: name === settings.tone }, t(`sound_${name}`)));
+    $("tone").append(el("optgroup", { label: t(`sounds_${group}`) }, ...options));
+  }
+  $("tone").onchange = () => {
+    saveSettings({ tone: $("tone").value });
+    listen();
+  };
+  $("test").onclick = listen;
   await drawAccounts();
 }
 

@@ -9,6 +9,12 @@
   --on-accent: #ffffff;
   --danger: #b3261e;
   --star: #b7791f;
+  --page: #f1f5f4;
+  --card: #ffffff;
+  --well: #e1e9e7;
+  --glow: #d3efe9;
+  --shadow: 0 1px 2px #1b22210f, 0 2px 8px #1b22210a;
+  --shadow-high: 0 2px 6px #1b222117, 0 8px 22px #1b222117;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -21,6 +27,12 @@
     --on-accent: #06302c;
     --danger: #ffb4ab;
     --star: #fbbf24;
+    --page: #121615;
+    --card: #1f2523;
+    --well: #2a3230;
+    --glow: #173a35;
+    --shadow: 0 0 0 1px #ffffff0a;
+    --shadow-high: 0 0 0 1px #ffffff14, 0 8px 22px #00000066;
   }
 }
 * { box-sizing: border-box; }
@@ -36,8 +48,8 @@ input:not([type="checkbox"]), select, textarea {
 input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
 .primary, .plain { border-radius: 8px; padding: 7px 14px; border: 1px solid var(--line); background: var(--soft); }
 .primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
-.icon { display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--muted); }
-.icon:hover:not(:disabled) { background: var(--soft); color: var(--text); }
+.icon { display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); }
+.icon:hover:not(:disabled) { background: var(--well); color: var(--text); }
 .icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .icon.starred { color: var(--star); }
 .icon.starred svg { fill: currentColor; }
