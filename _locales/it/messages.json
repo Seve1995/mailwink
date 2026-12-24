@@ -1,0 +1,315 @@
+{
+  "extName": {
+    "message": "Posta in vista"
+  },
+  "extDescription": {
+    "message": "Messaggi da leggere, notifiche e azioni rapide per i tuoi account Gmail. Nessun server, nessuna statistica."
+  },
+  "loading": {
+    "message": "Caricamento…"
+  },
+  "account": {
+    "message": "Account"
+  },
+  "show": {
+    "message": "Messaggi da mostrare"
+  },
+  "showUnread": {
+    "message": "Da leggere"
+  },
+  "showAll": {
+    "message": "Tutti"
+  },
+  "markAllRead": {
+    "message": "Segna come letti tutti quelli in elenco"
+  },
+  "refresh": {
+    "message": "Aggiorna"
+  },
+  "openGmail": {
+    "message": "Apri in Gmail"
+  },
+  "options": {
+    "message": "Opzioni"
+  },
+  "back": {
+    "message": "Indietro"
+  },
+  "emptyUnread": {
+    "message": "Niente da leggere."
+  },
+  "emptyAll": {
+    "message": "La posta in arrivo è vuota."
+  },
+  "loadMore": {
+    "message": "Carica altri"
+  },
+  "noSubject": {
+    "message": "(nessun oggetto)"
+  },
+  "markRead": {
+    "message": "Segna come letto"
+  },
+  "markUnread": {
+    "message": "Segna come da leggere"
+  },
+  "star": {
+    "message": "Aggiungi a Speciali"
+  },
+  "unstar": {
+    "message": "Togli da Speciali"
+  },
+  "archive": {
+    "message": "Archivia"
+  },
+  "spam": {
+    "message": "Segnala come spam"
+  },
+  "trash": {
+    "message": "Sposta nel cestino"
+  },
+  "archived": {
+    "message": "Messaggio archiviato."
+  },
+  "markedSpam": {
+    "message": "Messaggio spostato nello spam."
+  },
+  "trashed": {
+    "message": "Messaggio spostato nel cestino."
+  },
+  "markedRead": {
+    "message": "Segnati come letti: $VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "undo": {
+    "message": "Annulla"
+  },
+  "messageBody": {
+    "message": "Testo del messaggio"
+  },
+  "to": {
+    "message": "A: $VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "replyElsewhere": {
+    "message": "Questo indirizzo non è quello del mittente. Controllalo prima di inviare."
+  },
+  "attachments": {
+    "message": "Allegati (aprili in Gmail): $VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "imagesBlocked": {
+    "message": "Immagini remote bloccate: $VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "showImages": {
+    "message": "Mostra immagini"
+  },
+  "showImagesHint": {
+    "message": "Il mittente può scoprire che hai aperto il messaggio"
+  },
+  "reply": {
+    "message": "Rispondi"
+  },
+  "replyHint": {
+    "message": "Risposta di solo testo al mittente"
+  },
+  "send": {
+    "message": "Invia"
+  },
+  "cancel": {
+    "message": "Annulla"
+  },
+  "sent": {
+    "message": "Risposta inviata."
+  },
+  "noAccounts": {
+    "message": "Collega un account Gmail per iniziare."
+  },
+  "setUp": {
+    "message": "Configura"
+  },
+  "reconnect": {
+    "message": "Ricollega"
+  },
+  "unreadCount": {
+    "message": "$VALUE$ da leggere",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "newMessages": {
+    "message": "$VALUE$ nuovi messaggi",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "accounts": {
+    "message": "Account Gmail"
+  },
+  "addAccount": {
+    "message": "+ Aggiungi account"
+  },
+  "setupTitle": {
+    "message": "Configurazione Google"
+  },
+  "setupWhy": {
+    "message": "Google permette a un'app di leggere la posta solo tramite un progetto registrato. Qui il progetto è tuo, non di un altro sviluppatore. Accetta solo l'account che lo crea, quindi ripeti i passaggi per ogni account Gmail."
+  },
+  "setupFirst": {
+    "message": "Prima del primo account completa la configurazione Google qui sotto."
+  },
+  "openPage": {
+    "message": "Apri la pagina"
+  },
+  "step1": {
+    "message": "Con l'account Gmail da collegare apri la modalità Personal di Google. Scegli Applicazione web, aggiungi questo URI di reindirizzamento autorizzato e continua:"
+  },
+  "step2": {
+    "message": "Nella pagina della Gmail API controlla che in alto sia selezionato il nuovo progetto, poi premi Abilita."
+  },
+  "step3": {
+    "message": "Incolla qui l'ID client. Il client secret non serve: non incollarlo."
+  },
+  "saveAndAdd": {
+    "message": "Salva e aggiungi account"
+  },
+  "copy": {
+    "message": "Copia"
+  },
+  "copied": {
+    "message": "Copiato."
+  },
+  "connecting": {
+    "message": "Continua nella finestra di Google…"
+  },
+  "connected": {
+    "message": "Collegato: $VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "badClient": {
+    "message": "Questo non è un ID client. Deve finire con .apps.googleusercontent.com"
+  },
+  "remove": {
+    "message": "Rimuovi"
+  },
+  "confirmRemove": {
+    "message": "Rimuovere $VALUE$ e revocare il suo permesso presso Google?",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "removed": {
+    "message": "$VALUE$ rimosso e permesso revocato.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "removedNotRevoked": {
+    "message": "$VALUE$ rimosso da qui, ma Google non ha confermato la revoca. Toglilo anche dal tuo account Google, con il link in fondo.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "primaryOnly": {
+    "message": "Solo la scheda Principale (conteggio, elenco e notifiche)"
+  },
+  "alerts": {
+    "message": "Controlli e avvisi"
+  },
+  "interval": {
+    "message": "Controlla i nuovi messaggi ogni"
+  },
+  "minutes": {
+    "message": "$VALUE$ min",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "notifyLabel": {
+    "message": "Notifica con mittente e oggetto"
+  },
+  "soundLabel": {
+    "message": "Suono"
+  },
+  "testSound": {
+    "message": "Prova"
+  },
+  "markReadOnOpen": {
+    "message": "Segna come letto quando apro un messaggio qui"
+  },
+  "privacy": {
+    "message": "Privacy"
+  },
+  "privacyText": {
+    "message": "L'estensione comunica solo con Google. Su questo computer salva gli indirizzi dei tuoi account, gli ID client e queste opzioni. I token di accesso e le bozze di risposta restano in memoria fino alla chiusura del browser. I messaggi non vengono mai salvati."
+  },
+  "googleConnections": {
+    "message": "Permessi dati alle app nel tuo account Google"
+  },
+  "error_offline": {
+    "message": "Gmail non è raggiungibile. Controlla la connessione."
+  },
+  "error_expired": {
+    "message": "L'accesso è scaduto. Ricollega l'account."
+  },
+  "error_scope": {
+    "message": "Il permesso per Gmail non è stato concesso. Ricollega e seleziona la sua casella."
+  },
+  "error_apiDisabled": {
+    "message": "La Gmail API non è attiva nel tuo progetto Google Cloud."
+  },
+  "error_busy": {
+    "message": "Gmail è occupato. Riprova tra un minuto."
+  },
+  "error_notFound": {
+    "message": "Questo messaggio non esiste più."
+  },
+  "error_denied": {
+    "message": "Collegamento annullato, oppure rifiutato da Google. Un progetto Personal accetta solo l'account che lo ha creato."
+  },
+  "error_oauth": {
+    "message": "Google non ha completato l'autorizzazione. Controlla l'ID client e l'URI di reindirizzamento."
+  },
+  "error_otherAccount": {
+    "message": "Hai scelto un altro account. Riprova con lo stesso."
+  },
+  "error_uncertain": {
+    "message": "La connessione è caduta durante l'invio. Controlla Posta inviata in Gmail prima di riprovare."
+  },
+  "error_unknown": {
+    "message": "Qualcosa non ha funzionato. Riprova."
+  }
+}

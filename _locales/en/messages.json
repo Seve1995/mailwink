@@ -1,0 +1,315 @@
+{
+  "extName": {
+    "message": "Inbox Glance"
+  },
+  "extDescription": {
+    "message": "Unread count, notifications and quick actions for your own Gmail accounts. No server, no statistics."
+  },
+  "loading": {
+    "message": "Loading…"
+  },
+  "account": {
+    "message": "Account"
+  },
+  "show": {
+    "message": "Messages to show"
+  },
+  "showUnread": {
+    "message": "Unread"
+  },
+  "showAll": {
+    "message": "All"
+  },
+  "markAllRead": {
+    "message": "Mark all listed as read"
+  },
+  "refresh": {
+    "message": "Refresh"
+  },
+  "openGmail": {
+    "message": "Open in Gmail"
+  },
+  "options": {
+    "message": "Options"
+  },
+  "back": {
+    "message": "Back"
+  },
+  "emptyUnread": {
+    "message": "Nothing to read."
+  },
+  "emptyAll": {
+    "message": "The inbox is empty."
+  },
+  "loadMore": {
+    "message": "Load more"
+  },
+  "noSubject": {
+    "message": "(no subject)"
+  },
+  "markRead": {
+    "message": "Mark as read"
+  },
+  "markUnread": {
+    "message": "Mark as unread"
+  },
+  "star": {
+    "message": "Add star"
+  },
+  "unstar": {
+    "message": "Remove star"
+  },
+  "archive": {
+    "message": "Archive"
+  },
+  "spam": {
+    "message": "Report spam"
+  },
+  "trash": {
+    "message": "Move to trash"
+  },
+  "archived": {
+    "message": "Message archived."
+  },
+  "markedSpam": {
+    "message": "Message moved to spam."
+  },
+  "trashed": {
+    "message": "Message moved to trash."
+  },
+  "markedRead": {
+    "message": "Marked as read: $VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "undo": {
+    "message": "Undo"
+  },
+  "messageBody": {
+    "message": "Message text"
+  },
+  "to": {
+    "message": "To: $VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "replyElsewhere": {
+    "message": "This address is not the sender's. Check it before you send."
+  },
+  "attachments": {
+    "message": "Attachments (open them in Gmail): $VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "imagesBlocked": {
+    "message": "Remote images blocked: $VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "showImages": {
+    "message": "Show images"
+  },
+  "showImagesHint": {
+    "message": "The sender may learn that you opened the message"
+  },
+  "reply": {
+    "message": "Reply"
+  },
+  "replyHint": {
+    "message": "Plain-text reply to the sender"
+  },
+  "send": {
+    "message": "Send"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "sent": {
+    "message": "Reply sent."
+  },
+  "noAccounts": {
+    "message": "Connect a Gmail account to start."
+  },
+  "setUp": {
+    "message": "Set up"
+  },
+  "reconnect": {
+    "message": "Reconnect"
+  },
+  "unreadCount": {
+    "message": "$VALUE$ unread",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "newMessages": {
+    "message": "$VALUE$ new messages",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "accounts": {
+    "message": "Gmail accounts"
+  },
+  "addAccount": {
+    "message": "+ Add account"
+  },
+  "setupTitle": {
+    "message": "Google setup"
+  },
+  "setupWhy": {
+    "message": "Google lets an app read mail only through a registered project. Here the project is yours, not another developer's. It accepts only the account that creates it, so repeat these steps for each Gmail account."
+  },
+  "setupFirst": {
+    "message": "Before the first account, complete the Google setup below."
+  },
+  "openPage": {
+    "message": "Open the page"
+  },
+  "step1": {
+    "message": "With the Gmail account you want to connect, open Google's Personal mode. Choose Web application, add this authorized redirect URI and continue:"
+  },
+  "step2": {
+    "message": "On the Gmail API page, check that the new project is selected at the top, then press Enable."
+  },
+  "step3": {
+    "message": "Paste the client ID here. The client secret is not needed: do not paste it."
+  },
+  "saveAndAdd": {
+    "message": "Save and add account"
+  },
+  "copy": {
+    "message": "Copy"
+  },
+  "copied": {
+    "message": "Copied."
+  },
+  "connecting": {
+    "message": "Continue in the Google window…"
+  },
+  "connected": {
+    "message": "Connected: $VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "badClient": {
+    "message": "This is not a client ID. It must end with .apps.googleusercontent.com"
+  },
+  "remove": {
+    "message": "Remove"
+  },
+  "confirmRemove": {
+    "message": "Remove $VALUE$ and withdraw its permission at Google?",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "removed": {
+    "message": "$VALUE$ removed and permission withdrawn.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "removedNotRevoked": {
+    "message": "$VALUE$ removed from here, but Google did not confirm the withdrawal. Remove it from your Google Account too, with the link below.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "primaryOnly": {
+    "message": "Only the Primary tab (count, list and notifications)"
+  },
+  "alerts": {
+    "message": "Checks and alerts"
+  },
+  "interval": {
+    "message": "Check for new messages every"
+  },
+  "minutes": {
+    "message": "$VALUE$ min",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "notifyLabel": {
+    "message": "Notification with sender and subject"
+  },
+  "soundLabel": {
+    "message": "Sound"
+  },
+  "testSound": {
+    "message": "Test"
+  },
+  "markReadOnOpen": {
+    "message": "Mark as read when I open a message here"
+  },
+  "privacy": {
+    "message": "Privacy"
+  },
+  "privacyText": {
+    "message": "The extension talks only to Google. On this computer it saves your account addresses, client IDs and these options. Access tokens and reply drafts stay in memory until the browser closes. Messages are never saved."
+  },
+  "googleConnections": {
+    "message": "Permissions given to apps in your Google Account"
+  },
+  "error_offline": {
+    "message": "Gmail cannot be reached. Check your connection."
+  },
+  "error_expired": {
+    "message": "Access has expired. Reconnect the account."
+  },
+  "error_scope": {
+    "message": "The Gmail permission was not granted. Reconnect and tick its box."
+  },
+  "error_apiDisabled": {
+    "message": "The Gmail API is not enabled in your Google Cloud project."
+  },
+  "error_busy": {
+    "message": "Gmail is busy. Try again in a minute."
+  },
+  "error_notFound": {
+    "message": "This message no longer exists."
+  },
+  "error_denied": {
+    "message": "Connection cancelled, or refused by Google. A Personal project accepts only the account that created it."
+  },
+  "error_oauth": {
+    "message": "Google did not complete the authorization. Check the client ID and the redirect URI."
+  },
+  "error_otherAccount": {
+    "message": "You chose a different account. Try again with the same one."
+  },
+  "error_uncertain": {
+    "message": "The connection dropped while sending. Check Sent in Gmail before trying again."
+  },
+  "error_unknown": {
+    "message": "Something went wrong. Try again."
+  }
+}

@@ -1,0 +1,68 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Inbox Glance</title>
+    <link rel="icon" href="icons/32.png">
+    <link rel="stylesheet" href="common.css">
+    <link rel="stylesheet" href="options.css">
+    <script type="module" src="options.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1><img src="icons/48.png" alt="" width="36" height="36"><span data-i18n="extName"></span></h1>
+      <p id="message" role="status" hidden></p>
+
+      <section>
+        <div class="line heading">
+          <h2 data-i18n="accounts"></h2>
+          <button type="button" class="primary" id="add" data-i18n="addAccount"></button>
+        </div>
+        <ul id="accounts"></ul>
+        <details id="setup">
+          <summary data-i18n="setupTitle"></summary>
+          <p class="muted" data-i18n="setupWhy"></p>
+          <form id="project">
+            <ol>
+              <li>
+                <label for="redirect" data-i18n="step1"></label> <a href="https://console.cloud.google.com/auth/overview/personal" target="_blank" rel="noreferrer" data-i18n="openPage"></a>
+                <div class="line">
+                  <input id="redirect" readonly>
+                  <button type="button" class="plain" id="copy" data-i18n="copy"></button>
+                </div>
+              </li>
+              <li><span data-i18n="step2"></span> <a href="https://console.cloud.google.com/apis/library/gmail.googleapis.com" target="_blank" rel="noreferrer" data-i18n="openPage"></a></li>
+              <li>
+                <label for="client" data-i18n="step3"></label>
+                <div class="line">
+                  <input id="client" required autocomplete="off" spellcheck="false" placeholder="1234567890-abc….apps.googleusercontent.com">
+                  <button class="primary" data-i18n="saveAndAdd"></button>
+                </div>
+              </li>
+            </ol>
+          </form>
+        </details>
+      </section>
+
+      <section>
+        <h2 data-i18n="alerts"></h2>
+        <label class="line">
+          <span data-i18n="interval"></span>
+          <select id="interval"></select>
+        </label>
+        <label class="check"><input type="checkbox" id="notify"><span data-i18n="notifyLabel"></span></label>
+        <div class="line">
+          <label class="check"><input type="checkbox" id="sound"><span data-i18n="soundLabel"></span></label>
+          <button type="button" class="plain" id="test" data-i18n="testSound"></button>
+        </div>
+        <label class="check"><input type="checkbox" id="markReadOnOpen"><span data-i18n="markReadOnOpen"></span></label>
+      </section>
+
+      <section>
+        <h2 data-i18n="privacy"></h2>
+        <p data-i18n="privacyText"></p>
+        <p><a href="https://myaccount.google.com/connections" target="_blank" rel="noreferrer" data-i18n="googleConnections"></a></p>
+      </section>
+    </main>
+  </body>
+</html>
