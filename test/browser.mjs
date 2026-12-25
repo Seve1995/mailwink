@@ -336,7 +336,9 @@ try {
     await again.see("!!document.querySelector('.open')");
     await again.run("document.querySelector('.open').click()");
     await again.see(`location.pathname === "/popup.html" && !!document.querySelector("iframe") && ${shows("Da aprire")}`);
+    await until(() => !boxes[0].messages.get("w3").labelIds.includes("UNREAD"), "read when opened");
     await again.run("window.close()").catch(() => {});
+    await options.run(`chrome.runtime.sendMessage({ type: "check" }).then(() => 1)`); // so that the next step starts from the right count
     for (const id of ["w1", "w2", "w3"]) boxes[0].messages.delete(id);
     boxes[0].history = boxes[0].history.filter(({ id }) => !/^w\d/.test(id));
   });
