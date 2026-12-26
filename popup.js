@@ -361,13 +361,14 @@ function drawMessage(message, { blocks, attachments }, draft) {
     frame.srcdoc = source;
     return images;
   };
-  const blocked = load(false);
+  const remote = load(settings.showImages);
   const images =
-    blocked > 0 &&
+    remote > 0 &&
+    !settings.showImages &&
     el(
       "div",
       { className: "images" },
-      el("span", { className: "muted" }, t("imagesBlocked", blocked)),
+      el("span", { className: "muted" }, t("imagesBlocked", remote)),
       el(
         "button",
         { type: "button", className: "plain", title: t("showImagesHint"), onclick: () => (load(true), images.remove()) },

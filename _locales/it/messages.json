@@ -124,6 +124,12 @@
   "showImages": {
     "message": "Mostra immagini"
   },
+  "showImagesLabel": {
+    "message": "Mostra le immagini nelle email"
+  },
+  "showImagesNote": {
+    "message": "Le immagini arrivano da server scelti dal mittente, che può sapere quando apri una mail e il tuo indirizzo IP. Le più comuni immagini invisibili usate per tracciarti restano bloccate."
+  },
   "showImagesHint": {
     "message": "Il mittente può scoprire che hai aperto il messaggio"
   },
@@ -384,7 +390,7 @@
     "message": "Privacy"
   },
   "privacyText": {
-    "message": "L'estensione comunica solo con Google. Su questo computer salva gli indirizzi dei tuoi account, gli ID client e queste opzioni. I token di accesso, le bozze di risposta e mittente, oggetto e anteprima dei messaggi recenti restano in memoria fino alla chiusura del browser. I messaggi non vengono mai salvati sul disco."
+    "message": "L'estensione comunica solo con Google, tranne che per le immagini delle mail che apri, se le mostri. Su questo computer salva gli indirizzi dei tuoi account, gli ID client e queste opzioni. I token di accesso, le bozze di risposta e mittente, oggetto e anteprima dei messaggi recenti restano in memoria fino alla chiusura del browser. I messaggi non vengono mai salvati sul disco."
   },
   "googleConnections": {
     "message": "Permessi dati alle app nel tuo account Google"

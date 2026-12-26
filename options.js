@@ -122,7 +122,7 @@ async function start() {
   $("every").append(...[0, 0.5, 1, 2, 5, 15, 30, 60].map((n) => el("option", { value: n }, pace(n))));
   $("every").value = settings.every;
   $("every").onchange = (event) => saveSettings({ every: Number(event.target.value) });
-  for (const id of ["sound", "markReadOnOpen"]) {
+  for (const id of ["sound", "markReadOnOpen", "showImages"]) {
     $(id).checked = settings[id];
     $(id).onchange = (event) => saveSettings({ [id]: event.target.checked });
   }

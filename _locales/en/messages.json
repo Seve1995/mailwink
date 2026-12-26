@@ -124,6 +124,12 @@
   "showImages": {
     "message": "Show images"
   },
+  "showImagesLabel": {
+    "message": "Show the images in messages"
+  },
+  "showImagesNote": {
+    "message": "Images come from servers chosen by the sender, who may learn when you open a message and your IP address. The most common invisible tracking images stay blocked."
+  },
   "showImagesHint": {
     "message": "The sender may learn that you opened the message"
   },
@@ -384,7 +390,7 @@
     "message": "Privacy"
   },
   "privacyText": {
-    "message": "The extension talks only to Google. On this computer it saves your account addresses, client IDs and these options. Access tokens, reply drafts and the sender, subject and preview of recent messages stay in memory until the browser closes. Messages are never saved on disk."
+    "message": "The extension talks only to Google, except for the images in the messages you open, if you show them. On this computer it saves your account addresses, client IDs and these options. Access tokens, reply drafts and the sender, subject and preview of recent messages stay in memory until the browser closes. Messages are never saved on disk."
   },
   "googleConnections": {
     "message": "Permissions given to apps in your Google Account"

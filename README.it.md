@@ -55,7 +55,7 @@ Google avvisa che l'app non è verificata e, in modalità di test, l'accesso sca
 | | |
 |---|---|
 | **Cosa legge** | Numero dei non letti; mittente, oggetto e anteprima dei messaggi in elenco o da notificare; il testo solo dei messaggi che apri |
-| **Dove vanno i dati** | Solo tra il tuo browser e Google (`accounts.google.com`, `gmail.googleapis.com`, `oauth2.googleapis.com`) |
+| **Dove vanno i dati** | Tra il tuo browser e Google (`accounts.google.com`, `gmail.googleapis.com`, `oauth2.googleapis.com`). Se apri una mail con immagini remote, anche ai server che le ospitano, a meno che tu non le blocchi |
 | **Cosa salva sul disco** | Indirizzi degli account, ID client e opzioni |
 | **Cosa tiene in memoria** | Token di accesso (circa un'ora), conteggi, bozze di risposta; mittente, oggetto e anteprima degli ultimi 20 messaggi di ogni elenco. Si cancella alla chiusura del browser |
 | **Cosa non salva sul disco** | Messaggi, password, cronologia. Nessun log e nessuna statistica |
@@ -65,7 +65,7 @@ Limiti da conoscere:
 - **Il permesso è più ampio dell'uso.** Per spostare nel cestino Google richiede `gmail.modify`, che permette anche di leggere tutta la posta e inviare. Non permette di eliminare definitivamente saltando il cestino. L'estensione invia solo quando premi **Invia**.
 - **I travestimenti vengono segnalati.** Se il testo di un link nomina un altro sito, accanto compare la vera destinazione. I caratteri invisibili vengono tolti dai nomi e sei avvisato se la risposta andrebbe a un indirizzo diverso dal mittente. È un aiuto, non riconosce ogni truffa.
 - **I nuovi messaggi appaiono in una notifica di Windows**, che l'estensione ritira dopo 12 secondi. Nel frattempo mittente, oggetto e anteprima passano da Windows. Le notifiche vanno abilitate per Chrome. Nelle opzioni puoi scegliere invece la finestrella dell'estensione, oppure nessun avviso.
-- **Le immagini remote sono bloccate.** Se premi **Mostra immagini**, il browser contatta i server scelti dal mittente, che può scoprire che hai aperto il messaggio.
+- **Le immagini remote sono visibili.** Il browser le scarica dai server scelti dal mittente, che può sapere quando hai aperto il messaggio e il tuo indirizzo IP. Quelle dichiarate invisibili, di solito usate per tracciarti, non vengono mai caricate. Nelle opzioni puoi bloccarle tutte e mostrarle un messaggio alla volta con **Mostra immagini**.
 - **I link** portano fuori da Google. Passaci sopra il mouse per vedere l'indirizzo vero.
 - **Tipo di autorizzazione.** L'estensione riceve un token che dura circa un'ora e lo rinnova usando la sessione Google aperta nel browser. Google consiglia ai siti web un altro metodo, che qui obbligherebbe a salvare sul disco un segreto e un token di lunga durata. Il rischio che Google segnala è l'intercettazione del token durante il reindirizzamento: qui il reindirizzamento viene fermato da Chrome e non raggiunge alcun sito. Se Google ritirasse questo metodo, l'estensione andrebbe aggiornata.
 - Se esci da Google nel browser, dopo al massimo un'ora l'estensione chiede di ricollegarti.

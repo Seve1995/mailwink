@@ -44,7 +44,7 @@ Google warns that the app is unverified and, in test mode, access expires every 
 | | |
 |---|---|
 | **Reads** | The unread count; sender, subject and preview of listed or announced messages; the text of the messages you open |
-| **Sends data to** | Google only (`accounts.google.com`, `gmail.googleapis.com`, `oauth2.googleapis.com`) |
+| **Sends data to** | Google (`accounts.google.com`, `gmail.googleapis.com`, `oauth2.googleapis.com`). Opening a message with remote images also contacts the servers that host them, unless you block images |
 | **Saves on disk** | Account addresses, client IDs and options |
 | **Keeps in memory** | Access tokens (about an hour), counts, reply drafts, and sender, subject and preview of the 20 latest messages in each list, until the browser closes |
 | **Never saves on disk** | Messages, passwords or history. No logs, no statistics |
@@ -52,7 +52,8 @@ Google warns that the app is unverified and, in test mode, access expires every 
 Good to know:
 
 - **The permission is broader than its use.** Moving a message to the trash requires `gmail.modify`, which also allows reading all mail and sending. It cannot delete permanently, bypassing the trash. The extension sends only when you press **Send**.
-- **Email content is treated as untrusted.** It is rebuilt from an allowlist and shown in a sandboxed frame without scripts. Remote images stay blocked until you press **Show images**, which may tell the sender that you opened the message.
+- **Email content is treated as untrusted.** It is rebuilt from an allowlist and shown in a sandboxed frame without scripts. Declared invisible images, usually trackers, are never loaded.
+- **Remote images are shown by default.** They come from servers chosen by the sender, who may learn when you opened the message and your IP address. You can block them in the options and load them one message at a time with **Show images**.
 - **Disguises are pointed out.** A link whose text names another site shows its real destination, invisible characters are removed from names, and you are told when a reply would go to an address other than the sender's. This helps, but it does not detect every scam.
 - **New mail is announced by a system notification**, which the extension withdraws after 12 seconds. The operating system handles sender, subject and preview in the meantime. In the options you can choose the extension's own window instead, or nothing.
 - **Authorization method.** The extension gets a token that lasts about an hour (OAuth implicit flow) and renews it through the Google session open in the browser. Google recommends another flow for websites, which here would mean storing a secret and a long-lived token on disk. The redirect that carries the token is intercepted by Chrome and does not reach any website.

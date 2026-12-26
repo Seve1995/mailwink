@@ -79,6 +79,7 @@ async function until(check, what, limit = 8000) {
 function command(method, params = {}, sessionId) {
   return new Promise((resolve, reject) => {
     waiting.set(++nextId, { resolve, reject });
+    setTimeout(() => reject(new Error(`No answer: ${method} ${JSON.stringify(params).slice(0, 200)}`)), 20000).unref();
     socket.send(JSON.stringify({ id: nextId, method, params, sessionId }));
   });
 }
@@ -100,6 +101,7 @@ async function attach(targetId) {
     send: (method, params) => command(method, params, sessionId),
     async shot(name) {
       if (!shots) return;
+      await command("Page.bringToFront", {}, sessionId); // hidden tabs are not drawn
       const { data } = await command("Page.captureScreenshot", {}, sessionId);
       writeFileSync(join(shots, `${name}.png`), Buffer.from(data, "base64"));
     },
@@ -370,6 +372,13 @@ try {
     slow = 0;
   });
 
+  const setImages = async (on) => {
+    await options.run(`(() => { const c = document.getElementById("showImages"); if (c.checked !== ${on}) c.click(); })()`);
+    await options.see(`chrome.storage.local.get("settings").then(({ settings }) => settings.showImages === ${on})`);
+  };
+  assert.equal(await options.run(`document.getElementById("showImages").checked`), true, "images are shown unless told otherwise");
+  await setImages(false);
+
   const popup = await open("popup.html");
   await step("popup lists unread mail and loads more", async () => {
     await popup.see(shows("Pranzo?"));
@@ -439,12 +448,26 @@ try {
     problems.length = 0; // the browser reports each blocked attempt
   });
 
-  await step("remote images load only on request, without trackers", async () => {
+  await step("if blocked, remote images load only on request, without trackers", async () => {
     await click(popup, byText("Mostra immagini"));
     await until(() => visited.some((url) => url.includes("evil.example")), "image");
     await sleep(500);
     assert.deepEqual([...new Set(visited.filter((url) => url.includes("evil.example")))], ["https://evil.example/photo.png"]);
     problems.length = 0; // the fake image answers 404
+  });
+
+  await step("by default remote images load at once, still without trackers", async () => {
+    await setImages(true);
+    visited.length = 0;
+    await worker.run(`chrome.storage.session.set({ open: { email: "anna@example.com", messageId: "foto" } })`);
+    const direct = await open("popup.html");
+    await until(() => visited.some((url) => url.includes("evil.example")), "image");
+    await sleep(500);
+    assert.deepEqual([...new Set(visited.filter((url) => url.includes("evil.example")))], ["https://evil.example/photo.png"]);
+    assert.equal(await direct.run(`!!document.querySelector("iframe") && !(${byText("Mostra immagini")})`), true);
+    await options.run(`document.getElementById("showImages").scrollIntoView({ block: "center" })`);
+    await options.shot("images-option");
+    problems.length = 0;
   });
 
   await step("replies, keeping the draft if the popup closes", async () => {
