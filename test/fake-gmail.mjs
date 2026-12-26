@@ -24,7 +24,7 @@ export function fakeGmail(email = "anna@example.com") {
         id,
         threadId: `t-${id}`,
         labelIds: ["INBOX", "UNREAD", ...labels],
-        snippet: text.replace(/&/g, "&amp;").slice(0, 80),
+        snippet: text.replace(/&/g, "&amp;").slice(0, 200),
         internalDate: String(Date.now() + box.messages.size),
         payload: {
           mimeType: "multipart/alternative",

@@ -211,7 +211,7 @@ try {
 
   await step("connects an account through Google's page and shows the count", async () => {
     boxes[0].add({ id: "foto", from: "Bruno Neri <bruno@example.com>", subject: "Le foto di sabato", text: "Ciao Anna, ecco le foto & un saluto", html: NASTY });
-    for (let i = 1; i <= 22; i++) boxes[0].add({ id: `n${i}`, from: `Notiziario ${i} <n${i}@example.org>`, subject: `Numero ${i}`, text: "Le notizie della settimana" });
+    for (let i = 1; i <= 22; i++) boxes[0].add({ id: `n${i}`, from: `Notiziario ${i} <n${i}@example.org>`, subject: `Numero ${i}`, text: "Le notizie della settimana: tutto quello che è successo in città, gli appuntamenti da non perdere e le offerte scelte per te" });
     await options.run(`(() => { document.getElementById("client").value = "123-abc.apps.googleusercontent.com";
       document.getElementById("project").requestSubmit(); })()`);
     await options.see(shows(`Collegato: ${boxes[0].email}`));
@@ -373,6 +373,7 @@ try {
   const popup = await open("popup.html");
   await step("popup lists unread mail and loads more", async () => {
     await popup.see(shows("Pranzo?"));
+    assert.ok(await popup.run("[...document.querySelectorAll('.icon')].every((b) => b.offsetWidth >= 44 && b.offsetHeight >= 44)"), "large buttons");
     assert.equal(await popup.run("document.querySelectorAll('.row').length"), 20);
     assert.ok(Number(await popup.run("document.querySelector('.count').textContent")) > 0);
     await popup.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 200, y: 230 });
@@ -466,7 +467,7 @@ try {
     await dark.run(`(() => { const s = document.querySelector("#bar select"); s.value = "lavoro@example.com"; s.dispatchEvent(new Event("change")); })()`);
     await dark.see(shows("Riunione"));
     const height = await dark.run("document.body.offsetHeight");
-    assert.ok(height < 300, `a short list makes a small popup: ${height}`);
+    assert.ok(height < 320, `a short list makes a small popup: ${height}`);
     await dark.send("Emulation.setDeviceMetricsOverride", { width: 800, height, deviceScaleFactor: 1.5, mobile: false });
     await dark.shot("short-dark");
     await dark.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "light" }] });

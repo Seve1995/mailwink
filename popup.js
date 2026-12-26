@@ -230,7 +230,7 @@ function drawRow(message) {
         el("span", { className: "snippet" }, decodeEntities(message.snippet)),
       ),
     ),
-    el("div", { className: "actions" }, read, ...others),
+    el("div", { className: "actions" }, read, ...others, openButton(message)),
     star,
   );
 }
@@ -251,6 +251,9 @@ function actionButtons(message) {
     iconButton("trash", t("trash"), () => remove(message, "trash", "untrash", "trashed")),
   ];
 }
+
+const openButton = (message) =>
+  iconButton("open", t("openGmail"), () => openTab(gmailUrl(`all/${encodeURIComponent(message.threadId)}`)));
 
 function redraw(message) {
   if (!openId) drawList();
@@ -315,9 +318,7 @@ function messageBar(message) {
     iconButton("back", t("back"), backToList),
     el("span", { className: "title" }),
     ...(message ? actionButtons(message) : []),
-    message
-      ? iconButton("open", t("openGmail"), () => openTab(gmailUrl(`all/${encodeURIComponent(message.threadId)}`)))
-      : "",
+    message ? openButton(message) : "",
   );
 }
 
